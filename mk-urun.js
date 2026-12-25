@@ -111,7 +111,8 @@
     if (!document.querySelector('.product-detail-page-detail-box')) document.body.classList.remove('mk-sbv');
     var box = document.querySelector('.product-detail-page-detail-box');
     if (box) {
-      info(box);
+      // bilgi kutusu React sayfayı devraldıktan sonra eklenir; erken eklenirse React onu kendi sekmesi sanıyor
+      if (document.readyState === 'complete') info(box);
       sticky(box);
     }
     label('.logo a[href="/"]', 'Fly Garage ana sayfa');
@@ -131,6 +132,7 @@
 
   function run() { css(); fix(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  addEventListener('load', fix);
   // Next.js sayfa geçişleri ve çerez bandı kapanışı için
   var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(fix, 150); })
     .observe(document.documentElement, { childList: true, subtree: true });
