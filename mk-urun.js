@@ -129,9 +129,11 @@
     if (vis) document.body.style.setProperty('--mk-ck', ck.offsetHeight + 12 + 'px');
   }
 
-  function run() { css(); fix(); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
-  // Next.js sayfa geçişleri ve çerez bandı kapanışı için
-  var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(fix, 150); })
-    .observe(document.documentElement, { childList: true, subtree: true });
+  // React hidrasyonu bitmeden DOM'a eleman ekleme (dış dosyadan yüklenince erken çalışıp bilgi kutusunu bozuyordu)
+  var t;
+  function run() { css(); fix();
+    // Next.js sayfa geçişleri ve çerez bandı kapanışı için
+    new MutationObserver(function () { clearTimeout(t); t = setTimeout(fix, 150); })
+      .observe(document.documentElement, { childList: true, subtree: true }); }
+  if (document.readyState === 'complete') run(); else addEventListener('load', run);
 })();
