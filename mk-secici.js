@@ -121,9 +121,12 @@
       var t = "Merhaba, " + (b.value ? b.value + " " : "") + (m.value ? m.value + " " : "") + (y.value ? y.value + " " : "") + "için kaplama seti hakkında bilgi almak istiyorum.";
       ask.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(t);
     }
-    b.onchange = fillModels; m.onchange = fillYears; y.onchange = function () { updAsk(); setHint(); };
+    b.onchange = function () { ev("brand_select", { brand: b.value }); fillModels(); };
+    m.onchange = function () { ev("model_select", { brand: b.value, model: m.value }); fillYears(); };
+    y.onchange = function () { ev("year_select", { brand: b.value, model: m.value, year: y.value }); updAsk(); setHint(); };
     go.onclick = function () {
       var x = model(); if (!x) return;
+      ev("compatible_products_view", { brand: b.value, model: m.value, year: y.value || "", has_category: x.u ? 1 : 0 });
       save({ b: b.value, m: m.value, y: y.value });
       location.href = x.u ? "/" + x.u : "/search?s=" + encodeURIComponent(query(x, y.value ? Number(y.value) : 0));
     };
@@ -135,6 +138,16 @@
       var clr = root.querySelector("#mk-clr");
       if (clr) clr.onclick = function (e) { e.preventDefault(); try { localStorage.removeItem(KEY); } catch (er) {} b.value = ""; fillModels(); sv.textContent = ""; };
     } else { fillModels(); }
+  }
+
+  // GA4 olayı: gtag yoksa (izin yok / yüklenmedi) hiçbir şey gönderilmez
+  function ev(n, p) { try { if (typeof gtag === "function") gtag("event", n, p); } catch (e) {} }
+  if (!window.__mkWaEv) {
+    window.__mkWaEv = 1;
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href*="wa.me/90"]');
+      if (a) ev("whatsapp_click", { link_id: a.id || a.className || "link", page_path: location.pathname });
+    }, true);
   }
 
   function wa() {

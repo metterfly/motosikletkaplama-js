@@ -37,6 +37,11 @@
       } catch (e) {}
       s.__mk = s.textContent;
     }
+    // site içi arama sonuçları dizine girmesin, bağlantılar izlensin
+    if (location.pathname === "/search" && !document.querySelector('meta[name="robots"][content*="noindex"]')) {
+      var r = document.querySelector('meta[name="robots"]') || document.head.appendChild(document.createElement("meta"));
+      r.setAttribute("name", "robots"); r.setAttribute("content", "noindex, follow");
+    }
     var v = document.querySelector('meta[name="viewport"]');
     if (v && /user-scalable=no|maximum-scale/.test(v.content)) v.setAttribute("content", "width=device-width, initial-scale=1");
     var h = document.querySelectorAll("main h1");
